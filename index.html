@@ -113,10 +113,11 @@ const PCSS=`@page{size:A4 landscape;margin:8mm}
 .pp-st{border-collapse:collapse}.pp-st th,.pp-st td{border:.3mm solid #000;width:20mm;text-align:center;font-weight:400;font-size:8pt}
 .pp-st th{height:5mm}.pp-st td{height:15mm}
 .pp-b{display:grid;grid-template-columns:61% 1fr;gap:4mm;align-items:start}
-.pp-l{column-count:3;column-gap:6mm;column-fill:balance;column-rule:.2mm solid #bbb}
+.pp-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4mm;align-items:stretch;min-height:150mm}
+.pp-l>div+div{border-left:.2mm solid #bbb;padding-left:4mm}
 .pp-l h3{break-after:avoid}
 .pp h3{font-size:10pt;margin:2.5mm 0 1mm;padding:.6mm 2mm;background:#e6e6e6;border-left:1.2mm solid #000}
-.pp h3:first-child,.pp-l>.pp-f:first-child+h3{margin-top:0}
+.pp h3:first-child,.pp-l>div>.pp-f:first-child+h3{margin-top:0}
 .pp-f{border-bottom:.2mm solid #999;padding:1mm 0 1.4mm;break-inside:avoid}
 .pp-f b{display:block;font-size:9.5pt}
 .pp-f div{font-size:10.5pt;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2mm;min-height:4mm}
@@ -125,6 +126,9 @@ const PCSS=`@page{size:A4 landscape;margin:8mm}
 .pp-tt th{background:#e6e6e6;font-weight:700;font-size:7pt;padding:.6mm .4mm}
 .pp-tt td{height:6.4mm;line-height:1.25}
 @media screen{body.pfile{background:#888;margin:0;padding:10mm}.pfile .pp{margin:0 auto 10mm;padding:8mm;width:297mm;min-height:210mm;box-shadow:0 2px 8px rgba(0,0,0,.3)}}`;
+const DEFAULT_PCOL={f_writer:1,h_prev:1,f_prev1:1,f_prev2:1,f_prev3:1,f_bus:2,h_today:2,f_today1:2,f_today2:2,f_today3:2,f_prog:3,f_assess:3};
+/* 印刷の列：項目に指定があればそれ、なければ現在の項目設定→初期値→直前の項目と同じ列 */
+function colOf(f,prev){const cur=S.fields.find(x=>x.id===f.id);const v=+(f.pcol||(cur&&cur.pcol)||DEFAULT_PCOL[f.id]||prev||1);return v>=1&&v<=3?v:1}
 const TYPES={heading:'見出し（区切り）',text:'1行の文字',textarea:'複数行の文字',number:'数字',select:'選択肢（1つ）',check:'チェック（複数）'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -187,7 +191,10 @@ function markDirty(){S.dirty=true;const m=$('#msg');if(m&&!S.msg)m.textContent='
 function printPage(r){
   const fs=(S.fields.some(f=>r.values&&r.values[f.id]!==undefined)||!Array.isArray(r.fields))?S.fields:r.fields;
   const list=[...fs];if(Array.isArray(r.fields))for(const f of r.fields)if(!list.some(x=>x.id===f.id)&&r.values&&r.values[f.id])list.push(f);
-  const left=list.map(f=>f.type==='heading'?`<h3>${esc(f.label)}</h3>`:`<div class="pp-f"><b>${esc(f.label)}</b><div>${esc(valText(f,(r.values||{})[f.id])||'')}</div></div>`).join('');
+  const cols=[[],[],[]];let cur=1;
+  for(const f of list){cur=colOf(f,cur);cols[cur-1].push(f.type==='heading'?`<h3>${esc(f.label)}</h3>`:`<div class="pp-f"><b>${esc(f.label)}</b><div>${esc(valText(f,(r.values||{})[f.id])||'')}</div></div>`)}
+  const left=cols.map(c=>'<div>'+c.join('')+'</div>').join('');
+  const _unused=list.map(f=>f.type==='heading'?`<h3>${esc(f.label)}</h3>`:`<div class="pp-f"><b>${esc(f.label)}</b><div>${esc(valText(f,(r.values||{})[f.id])||'')}</div></div>`).join('');
   return `<section class="pp"><div class="pp-h"><div><div class="pp-t">業務日報（毎日ミニミーティング）</div><div class="pp-d">${esc(fmtDate(r.date))}　${esc(S.pc.office)}</div></div>
   ${S.pc.stamps.length?`<table class="pp-st"><tr>${S.pc.stamps.map(x=>`<th>${esc(x)}</th>`).join('')}</tr><tr>${S.pc.stamps.map(()=>'<td></td>').join('')}</tr></table>`:''}</div>
   <div class="pp-l">${left}</div></section>`;
@@ -263,7 +270,7 @@ function viewTemplate(){
    <div class="r1"><input data-k="label" value="${esc(f.label)}" aria-label="項目名" placeholder="項目名"><select data-k="type" aria-label="入力のしかた">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${f.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
    ${f.type==='select'||f.type==='check'?`<input data-k="options" value="${esc((f.options||[]).join('、'))}" placeholder="選択肢を「、」で区切って入力（例：午前、午後、終日）" aria-label="選択肢">`:''}
    ${f.type==='heading'?'':`<input data-k="hint" value="${esc(f.hint||'')}" placeholder="${f.type==='number'?'単位（例：人）':'記入のヒント（なくてもよい）'}" aria-label="ヒント">`}
-   <div class="r2">${f.type==='heading'?'<span style="margin-right:auto;font-size:14px;color:var(--sub)">見出しは入力欄のない区切りです</span>':`<label><input type="checkbox" data-k="req"${f.req?' checked':''}>必須にする</label>`}
+   <div class="r2"><label style="margin-right:0">印刷の列 <select data-k="pcol" aria-label="印刷の列" style="width:auto;min-height:40px;padding:4px 8px">${[1,2,3].map(n=>`<option value="${n}"${colOf(f,d[i-1]?colOf(d[i-1],1):1)===n?' selected':''}>${n}列目</option>`).join('')}</select></label>${f.type==='heading'?'<span style="margin-right:auto;font-size:14px;color:var(--sub)">見出しは入力欄のない区切りです</span>':`<label><input type="checkbox" data-k="req"${f.req?' checked':''}>必須にする</label>`}
     <button class="sm" data-a="up"${i===0?' disabled':''} aria-label="上へ">↑</button><button class="sm" data-a="down"${i===d.length-1?' disabled':''} aria-label="下へ">↓</button>
     <button class="sm${S.delArm===i?' shu':''}" data-a="del">${S.delArm===i?'本当に削除':'削除'}</button></div>
   </div>`).join('')}
@@ -302,6 +309,7 @@ main.addEventListener('input',e=>{
     if(k==='req')f.req=t.checked;
     else if(k==='options')f.options=t.value.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
     else if(k==='type'){f.type=t.value;render()}
+    else if(k==='pcol')f.pcol=+t.value;
     else f[k]=t.value;
   }
 });
@@ -347,7 +355,7 @@ main.addEventListener('click',async e=>{
       b.disabled=true;try{await savePrint(pc);if(!S.dirty)loadForm();render();flash('設定を保存しました')}catch(_){b.disabled=false;flash('保存できませんでした')}
     }
     else if(b.id==='tsave'){
-      const clean=d.map(f=>({id:f.id,label:(f.label||'').trim(),type:f.type,hint:(f.hint||'').trim(),req:f.type==='heading'?false:!!f.req,options:(f.type==='select'||f.type==='check')?(f.options||[]):[]}));
+      let pc=1;const clean=d.map(f=>(pc=colOf(f,pc),{id:f.id,label:(f.label||'').trim(),type:f.type,hint:(f.hint||'').trim(),req:f.type==='heading'?false:!!f.req,pcol:pc,options:(f.type==='select'||f.type==='check')?(f.options||[]):[]}));
       if(!clean.length){flash('項目が1つもありません');return}
       if(clean.some(f=>!f.label)){flash('名前が空の項目があります');return}
       if(clean.some(f=>(f.type==='select'||f.type==='check')&&!f.options.length)){flash('選択肢が空の項目があります');return}
