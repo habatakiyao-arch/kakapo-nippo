@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>業務日報（毎日ミニミーティング）</title>
+<script charset="utf-8" src="https://static.worksmobile.net/static/wm/woff/edge/3.6/sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた、毎朝使う道具。迷わず書ける。
+   IDEA: 事業所の連絡ノート（日誌）。1日1ページ、記録したら朱の「記録済」印。
+   PICTURE: 今日のページそのもの（日付・項目・印）が画面の主役。
+   COLOUR and TYPE: 藍 #1f3a5f の帯、紙の白、朱 #d4462a の印。Zen Kaku Gothic New。
+   LAYOUT: 上に藍の帯とタブ、下に一列のページ。スマホでも一列のまま。 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#12161c);--paper:light-dark(#ffffff,#1b2129);--ink:light-dark(#1b2430,#e6e9ee);--sub:light-dark(#5b6573,#9aa5b3);--line:light-dark(#dcd8cf,#2c3440);--ai:#1f3a5f;--ai2:light-dark(#1f3a5f,#8fb4e0);--shu:#d4462a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ai);color:#fff;padding:20px max(5vw,16px) 0}
+header h1{margin:0 0 14px;font-size:clamp(26px,5vw,34px);line-height:1.1;font-weight:700;letter-spacing:.04em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#cfdcec;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0a35e;outline-offset:2px}
+main{max-width:780px;margin:0 auto;padding:24px max(4vw,12px) 80px}
+.note{font-size:14px;color:var(--sub);margin:0 0 14px}
+.warn{background:light-dark(#fff4e5,#3a2b18);border:1px solid light-dark(#f0c98f,#6b4a1e);padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:14px}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,36px);box-shadow:0 2px 0 var(--line);position:relative}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.date{font-size:clamp(24px,5vw,32px);font-weight:700;line-height:1.15;color:var(--ai2)}
+.datepick{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.stamp{border:3px solid var(--shu);color:var(--shu);border-radius:50%;width:84px;height:84px;display:grid;place-items:center;font-weight:700;font-size:17px;transform:rotate(-12deg);text-align:center;line-height:1.1;flex:none}
+.stamp small{display:block;font-size:11px;font-weight:500}
+.sec{margin:22px 0 4px;padding:8px 12px;background:light-dark(#e8eef5,#1f2a38);color:var(--ai2);border-radius:8px;font-size:18px;line-height:1.3}
+.sec+.fld{border-top:0}
+.fld{border-top:1px dashed var(--line);padding:14px 0}
+.fld label,.fld .lb{display:block;font-weight:700;margin-bottom:6px}
+.fld .hint{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.req{color:var(--shu);font-size:13px;margin-left:4px}
+.gone{color:var(--sub);font-size:13px;font-weight:400}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:light-dark(#fbfaf7,#141a21);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:88px;resize:vertical;line-height:1.6}
+input[type=number]{max-width:160px}input[type=date]{width:auto}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:400;border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer;margin:0}
+.checks input{width:20px;height:20px;min-height:0}
+button{font:inherit;font-size:15px;font-weight:500;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button.pri{background:var(--ai);border-color:var(--ai);color:#fff}
+button.shu{background:var(--shu);border-color:var(--shu);color:#fff}
+button.sm{padding:6px 12px;min-height:40px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.msg{font-size:14px;color:var(--sub)}
+.list{display:grid;gap:10px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;display:block}
+.item b{color:var(--ai2);font-size:17px}
+.item p{margin:4px 0 0;color:var(--sub);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.search{display:flex;gap:8px;margin-bottom:14px}
+.trow{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--paper);display:grid;gap:8px}
+.trow .r1{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px}
+.trow .r2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.trow .r2 label{display:flex;align-items:center;gap:6px;font-size:14px;margin-right:auto}
+.trow .r2 input{width:20px;height:20px;min-height:0}
+.tt{border-collapse:collapse;min-width:820px;width:100%}.tt th{font-size:13px;text-align:left;padding:4px;color:var(--sub);font-weight:500;white-space:nowrap}.tt td{padding:2px}.tt input{padding:6px 8px;min-height:40px;font-size:15px}
+.scroll{overflow-x:auto}
+.prow{display:flex;gap:12px;flex-wrap:wrap}.prow label{display:grid;gap:4px;font-weight:700}
+.lb{font-weight:700;display:grid;gap:6px}
+.pv{overflow:hidden;background:#8a8f96;border-radius:10px;padding:0}.pvin{transform-origin:0 0;width:1123px;padding:30px;background:#fff}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+@media(max-width:600px){.trow .r1{grid-template-columns:minmax(0,1fr)}.stamp{width:70px;height:70px;font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.stamp.new{animation:pon .35s ease-out}@keyframes pon{from{transform:rotate(-12deg) scale(1.6);opacity:0}}}
+</style>
+<style id="pcss"></style>
+</head>
+<body>
+<header>
+  <h1>毎日ミニミーティング 日報</h1>
+  <nav id="nav"><a href="#write">今日の日報</a><a href="#history">過去の日報</a><a href="#print">印刷</a><a href="#template">項目の編集</a></nav>
+</header>
+<main id="main"><p class="note">読み込み中です…</p></main>
+<div id="printarea"></div>
+<script>
+{
+/* ===== 設定（手順書に沿って書き換える） ===== */
+const WOFF_ID='ここにWOFF IDを貼る';
+const API_URL='https://script.google.com/macros/s/AKfycbywraOo91HNVSefdYs6q37ZW2-7FtQlVBJI-h-2Tw0cm2RgYD4TtE8E_GotAe8lNz9TDA/exec';
+/* ======================================= */
+const DEFAULT_FIELDS=[
+ {id:'f_writer',label:'記録者',type:'text',hint:'',req:true},
+ {id:'h_prev',label:'前日の出来事',type:'heading'},
+ {id:'f_prev1',label:'①利用児について',type:'textarea',hint:'名前と内容を書く'},
+ {id:'f_prev2',label:'②家族からの連絡・相談',type:'textarea',hint:''},
+ {id:'f_prev3',label:'③事務その他',type:'textarea',hint:''},
+ {id:'f_bus',label:'本日の送迎運行表確認、変更',type:'textarea',hint:'変更がなければ「特になし」'},
+ {id:'h_today',label:'本日の共有事項',type:'heading'},
+ {id:'f_today1',label:'①利用児について',type:'textarea',hint:'名前と内容を書く'},
+ {id:'f_today2',label:'②家族からの連絡・相談',type:'textarea',hint:''},
+ {id:'f_today3',label:'③事務その他',type:'textarea',hint:''},
+ {id:'f_prog',label:'本日のプログラム確認',type:'textarea',hint:'プログラム名・時間・参加する子'},
+ {id:'f_assess',label:'本日の利用児への対応・アセスメント',type:'textarea',hint:''}
+];
+const DEFAULT_PRINT={office:'放課後等デイサービスかかぽ',stamps:['管理者','児発管','記録者'],tcols:[]};
+const PCSS=`@page{size:A4 landscape;margin:8mm}
+.pp{width:281mm;min-height:192mm;background:#fff;color:#000;font:9pt/1.45 "Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;padding:0;box-sizing:border-box;break-after:page;page-break-after:always}
+.pp:last-child{break-after:auto;page-break-after:auto}
+.pp *{box-sizing:border-box}
+.pp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.5mm solid #000;padding-bottom:2mm;margin-bottom:3mm}
+.pp-t{font-size:15pt;font-weight:700;letter-spacing:.05em}
+.pp-d{font-size:10.5pt;margin-top:1mm}
+.pp-st{border-collapse:collapse}.pp-st th,.pp-st td{border:.3mm solid #000;width:20mm;text-align:center;font-weight:400;font-size:8pt}
+.pp-st th{height:5mm}.pp-st td{height:15mm}
+.pp-b{display:grid;grid-template-columns:61% 1fr;gap:4mm;align-items:start}
+.pp-l{column-count:3;column-gap:6mm;column-fill:balance;column-rule:.2mm solid #bbb}
+.pp-l h3{break-after:avoid}
+.pp h3{font-size:10pt;margin:2.5mm 0 1mm;padding:.6mm 2mm;background:#e6e6e6;border-left:1.2mm solid #000}
+.pp h3:first-child,.pp-l>.pp-f:first-child+h3{margin-top:0}
+.pp-f{border-bottom:.2mm solid #999;padding:1mm 0 1.4mm;break-inside:avoid}
+.pp-f b{display:block;font-size:9.5pt}
+.pp-f div{font-size:10.5pt;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2mm;min-height:4mm}
+.pp-tt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5pt}
+.pp-tt th,.pp-tt td{border:.25mm solid #000;padding:.6mm 1mm;overflow-wrap:anywhere;vertical-align:top}
+.pp-tt th{background:#e6e6e6;font-weight:700;font-size:7pt;padding:.6mm .4mm}
+.pp-tt td{height:6.4mm;line-height:1.25}
+@media screen{body.pfile{background:#888;margin:0;padding:10mm}.pfile .pp{margin:0 auto 10mm;padding:8mm;width:297mm;min-height:210mm;box-shadow:0 2px 8px rgba(0,0,0,.3)}}`;
+const TYPES={heading:'見出し（区切り）',text:'1行の文字',textarea:'複数行の文字',number:'数字',select:'選択肢（1つ）',check:'チェック（複数）'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return `${y}年${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
+const fmtTime=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const newId=()=>'f_'+Math.random().toString(36).slice(2,9);
+
+const S={pc:DEFAULT_PRINT,me:{name:''},token:'',err:'',pFrom:today(),pTo:today(),fields:DEFAULT_FIELDS,tplSaved:false,reports:{},date:today(),form:{},dirty:false,ready:false,local:false,tplDraft:null,q:'',msg:'',justSaved:false,delArm:null};
+
+/* ---- 保存先：Google Apps Script（LINE WORKSのログインで本人確認） ---- */
+async function api(action,body){
+  if(!S.token){try{S.token=woff.getAccessToken()}catch(_){}}
+  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:S.token,...(body||{})})});
+  const j=await res.json();if(!j.ok){const e=new Error(j.error||'error');e.data=j;throw e}return j;
+}
+function apply(j){
+  if(Array.isArray(j.template)&&j.template.length){S.fields=j.template;S.tplSaved=true}
+  if(j.print)S.pc={...DEFAULT_PRINT,...j.print};
+  if(j.me)S.me=j.me;
+  if(Array.isArray(j.reports)){const m={};for(const r of j.reports)if(r&&r.date)m[r.date]={...r,values:{...(r.values||{})}};S.reports=m}
+}
+async function refresh(){
+  try{apply(await api('load'));S.err=''}
+  catch(e){S.err=e.message==='forbidden'?'この事業所のLINE WORKSアカウントでは使えません。':e.message.startsWith('setup')?e.message:'読み込めませんでした。通信状態を確かめて、画面を開き直してください。'}
+  if(!S.ready){S.ready=true;loadForm()}else if(!S.dirty)loadForm();
+  if(route()!=='template'||!S.tplDraft)render();
+}
+async function saveReport(r,baseAt){const j=await api('saveReport',{report:r,baseAt});S.reports[r.date]={...j.report,values:{...(j.report.values||{})}};}
+async function savePrint(pc){await api('savePrint',{print:pc});S.pc=pc}
+async function saveTemplate(fields){await api('saveTemplate',{template:fields});S.fields=fields;S.tplSaved=true}
+async function connect(){
+  try{
+    await woff.init({woffId:WOFF_ID});
+    if(!woff.isLoggedIn()){woff.login({redirectUri:location.href});return}
+    try{const p=await woff.getProfile();S.me={name:p.displayName||''}}catch(_){}
+    await refresh();
+  }catch(e){S.ready=true;S.err='LINE WORKSから開いてください。（'+(e&&e.message||'初期化エラー')+'）';render()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.ready&&!S.dirty&&S.token)refresh()});
+
+/* ---- 日報フォーム ---- */
+function loadForm(){const r=S.reports[S.date];S.form=r?{...r.values}:{};if(!r&&!S.form.f_writer&&S.me.name&&S.fields.some(f=>f.id==='f_writer'))S.form.f_writer=S.me.name;S.dirty=false}
+function markDirty(){S.dirty=true;const m=$('#msg');if(m&&!S.msg)m.textContent='まだ保存していない変更があります'}
+/* ---- 印刷（A4横） ---- */
+function printPage(r){
+  const fs=(S.fields.some(f=>r.values&&r.values[f.id]!==undefined)||!Array.isArray(r.fields))?S.fields:r.fields;
+  const list=[...fs];if(Array.isArray(r.fields))for(const f of r.fields)if(!list.some(x=>x.id===f.id)&&r.values&&r.values[f.id])list.push(f);
+  const left=list.map(f=>f.type==='heading'?`<h3>${esc(f.label)}</h3>`:`<div class="pp-f"><b>${esc(f.label)}</b><div>${esc(valText(f,(r.values||{})[f.id])||'')}</div></div>`).join('');
+  return `<section class="pp"><div class="pp-h"><div><div class="pp-t">業務日報（毎日ミニミーティング）</div><div class="pp-d">${esc(fmtDate(r.date))}　${esc(S.pc.office)}</div></div>
+  ${S.pc.stamps.length?`<table class="pp-st"><tr>${S.pc.stamps.map(x=>`<th>${esc(x)}</th>`).join('')}</tr><tr>${S.pc.stamps.map(()=>'<td></td>').join('')}</tr></table>`:''}</div>
+  <div class="pp-l">${left}</div></section>`;
+}
+function inRange(){const a=S.pFrom<=S.pTo?S.pFrom:S.pTo,b=S.pFrom<=S.pTo?S.pTo:S.pFrom;return Object.values(S.reports).filter(r=>r.date>=a&&r.date<=b).sort((x,y)=>x.date<y.date?-1:1)}
+function viewPrint(){
+  const list=inRange();
+  return `<p class="note">保存した日報を、A4横（1日1枚）で印刷します。スマホのLINE WORKSの中では印刷できないことがあるので、そのときは「パソコンのブラウザで開く」を押してください。PDFにしたいときは、印刷先で「PDFに保存」を選びます。</p>
+  <div class="page"><div class="prow"><label>はじめ<input type="date" id="pf" value="${esc(S.pFrom)}"></label><label>おわり<input type="date" id="pt" value="${esc(S.pTo)}"></label></div>
+  <div class="bar"><button class="sm" data-rg="day">この日だけ</button><button class="sm" data-rg="month">この月まるごと</button><button class="sm" data-rg="prev">先月まるごと</button></div>
+  <div class="bar"><button class="pri" id="psave"${list.length?'':' disabled'}>印刷する（${list.length}日分）</button><button id="ext">パソコンのブラウザで開く</button><span class="msg" id="msg" role="status">${esc(S.msg)}</span></div></div>
+  <h2 class="sec" style="margin-top:24px">見本${list.length?`（${esc(fmtDate(list[0].date))}）`:''}</h2>
+  ${list.length?`<div class="pv" id="pv"><div class="pvin">${printPage(list[0])}</div></div>`:'<div class="empty">この期間に保存した日報がありません。</div>'}`;
+}
+function fitPreview(){const pv=$('#pv');if(!pv)return;const inn=pv.firstElementChild;const sc=Math.min(1,pv.clientWidth/1123);inn.style.transform=`scale(${sc})`;pv.style.height=(inn.scrollHeight*sc+4)+'px'}
+const ro=new ResizeObserver(fitPreview);ro.observe(document.body);
+function doPrint(list){$('#printarea').innerHTML=list.map(printPage).join('');setTimeout(()=>{try{window.print()}catch(_){flash('この画面では印刷できません。パソコンのブラウザで開いてください')}},100)
+}
+function fieldsForDate(){
+  const r=S.reports[S.date];const list=S.fields.map(f=>({...f}));
+  if(r&&Array.isArray(r.fields)){for(const f of r.fields){if(!list.some(x=>x.id===f.id)&&r.values&&r.values[f.id]!==undefined&&r.values[f.id]!==''){list.push({...f,gone:true})}}}
+  return list;
+}
+function inputHtml(f){
+  const v=S.form[f.id];const id='in_'+f.id;
+  if(f.type==='textarea')return `<textarea id="${id}" data-f="${esc(f.id)}">${esc(v)}</textarea>`;
+  if(f.type==='number')return `<input id="${id}" data-f="${esc(f.id)}" type="number" inputmode="numeric" value="${esc(v)}">`;
+  if(f.type==='select')return `<select id="${id}" data-f="${esc(f.id)}"><option value="">選んでください</option>${(f.options||[]).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  if(f.type==='check'){const arr=Array.isArray(v)?v:[];return `<div class="checks">${(f.options||[]).map(o=>`<label><input type="checkbox" data-c="${esc(f.id)}" value="${esc(o)}"${arr.includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`}
+  return `<input id="${id}" data-f="${esc(f.id)}" type="text" value="${esc(v)}">`;
+}
+function valText(f,v){if(Array.isArray(v))return v.join('、');if(v===undefined||v==='')return'';return f.type==='number'&&f.hint?v+' '+f.hint:String(v)}
+function reportText(date,fields,values){
+  let t=`【毎日ミニミーティング】${fmtDate(date)}\n`,pend='';
+  for(const f of fields){
+    if(f.type==='heading'){pend=`\n◆${f.label}\n`;continue}
+    const v=valText(f,values[f.id]);if(v){t+=pend+`\n■${f.label}\n${v}\n`;pend=''}
+  }
+  return t;
+}
+function viewWrite(){
+  const r=S.reports[S.date];const fs=fieldsForDate();
+  return `${S.err?`<div class="warn">${esc(S.err)}</div>`:''}
+  <div class="page">
+   <div class="top"><div><div class="date">${esc(fmtDate(S.date))}</div>
+    <div class="datepick"><button class="sm" id="prev" aria-label="前の日">‹ 前日</button><input type="date" id="dp" value="${esc(S.date)}" aria-label="日付を選ぶ"><button class="sm" id="next" aria-label="次の日">翌日 ›</button>${S.date!==today()?'<button class="sm" id="tod">今日へ</button>':''}</div></div>
+    ${r?`<div class="stamp${S.justSaved?' new':''}"><span>記録済<small>${esc(fmtTime(r.at))}</small><small>${esc(r.byName||'')}</small></span></div>`:''}
+   </div>
+   ${fs.map(f=>f.type==='heading'?`<h2 class="sec">${esc(f.label)}</h2>`:`<div class="fld">${f.type==='check'?`<span class="lb">`:`<label for="in_${esc(f.id)}">`}${esc(f.label)}${f.req?'<span class="req">必須</span>':''}${f.gone?' <span class="gone">（削除した項目・以前の記録）</span>':''}${f.hint&&f.type!=='number'?`<span class="hint">${esc(f.hint)}</span>`:''}${f.type==='number'&&f.hint?`<span class="hint">単位：${esc(f.hint)}</span>`:''}${f.type==='check'?'</span>':'</label>'}${inputHtml(f)}</div>`).join('')}
+   <div class="bar"><button class="pri" id="save">${r?'上書き保存':'保存する'}</button><button id="copy">LINE WORKS用にコピー</button>${r?'<button id="toprint">この日を印刷</button>':''}<span class="msg" id="msg" role="status">${esc(S.msg||(S.dirty?'まだ保存していない変更があります':''))}</span></div>
+  </div>`;
+}
+/* ---- 過去の日報 ---- */
+function viewHistory(){
+  const q=S.q.trim();let list=Object.values(S.reports).sort((a,b)=>a.date<b.date?1:-1);
+  if(q)list=list.filter(r=>(r.date+' '+fmtDate(r.date)+' '+Object.values(r.values||{}).flat().join(' ')).includes(q));
+  return `${S.err?`<div class="warn">${esc(S.err)}</div>`:''}
+  <div class="search"><input id="q" type="search" placeholder="名前・ことば・日付で探す" value="${esc(S.q)}" aria-label="日報を検索"></div>
+  <p class="note">${list.length}件${q?`（「${esc(q)}」を含む）`:''}</p>
+  <div class="list">${list.length?list.map(r=>{const fs=r.fields||S.fields;const sum=fs.map(f=>valText(f,(r.values||{})[f.id])).filter(Boolean).join(' / ');return `<button class="item" data-d="${esc(r.date)}"><b>${esc(fmtDate(r.date))}</b><p>${esc(sum)||'（記入なし）'}</p></button>`}).join(''):`<div class="empty">${q?'見つかりませんでした':'まだ日報がありません。「今日の日報」から書き始めましょう。'}</div>`}</div>`;
+}
+/* ---- 項目の編集 ---- */
+function viewTemplate(){
+  if(!S.tplDraft)S.tplDraft=S.fields.map(f=>({...f,options:[...(f.options||[])]}));
+  const d=S.tplDraft;
+  return `<p class="note">日報に出てくる項目を、追加・名前の変更・並べ替え・削除できます。保存すると次に開いたときから全員の画面に反映されます。過去の日報の内容は消えません。</p>
+  ${d.map((f,i)=>`<div class="trow" data-i="${i}">
+   <div class="r1"><input data-k="label" value="${esc(f.label)}" aria-label="項目名" placeholder="項目名"><select data-k="type" aria-label="入力のしかた">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${f.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
+   ${f.type==='select'||f.type==='check'?`<input data-k="options" value="${esc((f.options||[]).join('、'))}" placeholder="選択肢を「、」で区切って入力（例：午前、午後、終日）" aria-label="選択肢">`:''}
+   ${f.type==='heading'?'':`<input data-k="hint" value="${esc(f.hint||'')}" placeholder="${f.type==='number'?'単位（例：人）':'記入のヒント（なくてもよい）'}" aria-label="ヒント">`}
+   <div class="r2">${f.type==='heading'?'<span style="margin-right:auto;font-size:14px;color:var(--sub)">見出しは入力欄のない区切りです</span>':`<label><input type="checkbox" data-k="req"${f.req?' checked':''}>必須にする</label>`}
+    <button class="sm" data-a="up"${i===0?' disabled':''} aria-label="上へ">↑</button><button class="sm" data-a="down"${i===d.length-1?' disabled':''} aria-label="下へ">↓</button>
+    <button class="sm${S.delArm===i?' shu':''}" data-a="del">${S.delArm===i?'本当に削除':'削除'}</button></div>
+  </div>`).join('')}
+  <div class="bar"><button id="add">＋ 項目を追加</button></div>
+  <div class="bar"><button class="pri" id="tsave">この内容で保存</button><button id="tcancel">変更を取り消す</button><button id="treset">最初の項目に戻す</button></div>
+  <h2 class="sec" style="margin-top:32px">印刷の設定</h2>
+  <div class="page" style="display:grid;gap:12px">
+   <label class="lb">事業所名（印刷の見出し）<input id="pc_office" value="${esc(S.pc.office)}"></label>
+      <label class="lb">確認印の欄（「、」で区切る。空にすると印刷しません）<input id="pc_stamps" value="${esc(S.pc.stamps.join('、'))}"></label>
+   <div class="bar" style="margin-top:0"><button class="pri" id="pcsave">設定を保存</button></div>
+  </div>
+  <p class="msg" id="msg" role="status">${esc(S.msg)}</p>`;
+}
+
+/* ---- 画面の切り替え ---- */
+const route=()=>({'#history':'history','#template':'template','#print':'print'}[location.hash]||'write');
+function render(){
+  const r=route();
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(!S.ready){$('#main').innerHTML='<p class="note">LINE WORKSで確認しています…</p>';return}
+  $('#main').innerHTML=r==='history'?viewHistory():r==='template'?viewTemplate():r==='print'?viewPrint():viewWrite();fitPreview();
+  S.justSaved=false;
+}
+function flash(t){S.msg=t;const m=$('#msg');if(m)m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{S.msg='';const m2=$('#msg');if(m2)m2.textContent=S.dirty?'まだ保存していない変更があります':''},4000)}
+function setDate(d){if(!d)return;S.date=d;loadForm();S.msg='';render()}
+function shiftDate(n){const [y,m,d]=S.date.split('-').map(Number);const x=new Date(y,m-1,d+n);setDate(x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()))}
+
+const main=$('#main');
+main.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f){S.form[t.dataset.f]=t.value;S.dirty=true;const m=$('#msg');if(m&&!S.msg)m.textContent='まだ保存していない変更があります'}
+  else if(t.dataset.c){const arr=[...main.querySelectorAll(`input[data-c="${CSS.escape(t.dataset.c)}"]:checked`)].map(x=>x.value);S.form[t.dataset.c]=arr;S.dirty=true}
+  else if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const n=$('#q');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}
+  else if(t.dataset.k&&route()==='template'){
+    const i=+t.closest('.trow').dataset.i,f=S.tplDraft[i],k=t.dataset.k;
+    if(k==='req')f.req=t.checked;
+    else if(k==='options')f.options=t.value.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
+    else if(k==='type'){f.type=t.value;render()}
+    else f[k]=t.value;
+  }
+});
+main.addEventListener('change',e=>{const t=e.target;if(t.id==='pf'||t.id==='pt'){if(t.value){if(t.id==='pf')S.pFrom=t.value;else S.pTo=t.value}render();return}if(t.id==='dp'){if(S.dirty){flash('先に保存するか、変更を取り消してから日付を変えてください');t.value=S.date;return}setDate(t.value)}});
+main.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){if(S.dirty){location.hash='#write';flash('保存していない変更があります。先に保存してください');return}S.date=b.dataset.d;loadForm();location.hash='#write';return}
+  if(b.id==='prev'||b.id==='next'||b.id==='tod'){if(S.dirty){flash('先に保存してから日付を変えてください');return}b.id==='tod'?setDate(today()):shiftDate(b.id==='prev'?-1:1);return}
+  if(b.id==='save'){
+    const fs=fieldsForDate().filter(f=>!f.gone);/* 見出しは値なし */const miss=fs.filter(f=>f.type!=='heading'&&f.req&&!(Array.isArray(S.form[f.id])?S.form[f.id].length:String(S.form[f.id]??'').trim()));
+    if(miss.length){flash('「'+miss.map(f=>f.label).join('」「')+'」を記入してください');return}
+    b.disabled=true;
+    const old=S.reports[S.date];const allF=[...fs.map(({id,label,type,hint})=>({id,label,type,hint:hint||''}))];
+    if(old&&Array.isArray(old.fields))for(const f of old.fields)if(!allF.some(x=>x.id===f.id))allF.push(f);
+    const rec={date:S.date,values:{...S.form},fields:allF};
+    try{await saveReport(rec,old?old.at:0);S.dirty=false;S.justSaved=true;S.msg='保存しました';render();flash('保存しました')}
+    catch(err){b.disabled=false;if(err.message==='conflict'){const cur=err.data&&err.data.report;flash('ほかの人が先にこの日の日報を保存しました（'+((cur&&cur.byName)||'')+'）。内容を確かめてから、もう一度保存してください');if(cur){S.reports[S.date]={...cur,values:{...(cur.values||{})}};}}else flash('保存できませんでした。通信状態を確かめて、もう一度押してください')}
+    return}
+  if(b.id==='toprint'){S.pFrom=S.pTo=S.date;location.hash='#print';return}
+  if(b.dataset.rg){const base=S.pFrom;const [y,m]=base.split('-').map(Number);
+    if(b.dataset.rg==='day'){S.pTo=S.pFrom}
+    else{const yy=b.dataset.rg==='prev'?(m===1?y-1:y):y,mm=b.dataset.rg==='prev'?(m===1?12:m-1):m;S.pFrom=`${yy}-${pad(mm)}-01`;S.pTo=`${yy}-${pad(mm)}-${pad(new Date(yy,mm,0).getDate())}`}
+    render();return}
+  if(b.id==='psave'){const list=inRange();if(list.length)doPrint(list);return}
+  if(b.id==='ext'){try{woff.openWindow({url:location.href,external:true})}catch(_){flash('開けませんでした。アドレスをコピーしてブラウザに貼ってください')}return}
+  if(b.id==='copy'){
+    const txt=reportText(S.date,fieldsForDate(),S.form);
+    try{await navigator.clipboard.writeText(txt);flash('コピーしました。LINE WORKSに貼り付けできます')}
+    catch(_){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}ta.remove();flash(ok?'コピーしました':'コピーできませんでした')}
+    return}
+  if(route()==='template'){
+    const d=S.tplDraft;const row=b.closest('.trow');const i=row?+row.dataset.i:-1;
+    if(b.dataset.a==='up'&&i>0){[d[i-1],d[i]]=[d[i],d[i-1]];S.delArm=null;render()}
+    else if(b.dataset.a==='down'&&i<d.length-1){[d[i+1],d[i]]=[d[i],d[i+1]];S.delArm=null;render()}
+    else if(b.dataset.a==='del'){if(S.delArm===i){d.splice(i,1);S.delArm=null}else S.delArm=i;render()}
+    else if(b.id==='add'){d.push({id:newId(),label:'',type:'textarea',hint:'',options:[]});S.delArm=null;render();const ins=main.querySelectorAll('.trow input[data-k=label]');ins[ins.length-1].focus()}
+    else if(b.id==='tcancel'){S.tplDraft=null;S.delArm=null;render();flash('変更を取り消しました')}
+    else if(b.id==='treset'){S.tplDraft=DEFAULT_FIELDS.map(f=>({...f,options:[...(f.options||[])]}));S.delArm=null;render();flash('最初の項目にしました。「この内容で保存」で確定します')}
+    else if(b.id==='pcsave'){
+      const sp=v=>v.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+      const pc={office:$('#pc_office').value.trim(),stamps:sp($('#pc_stamps').value)};
+      b.disabled=true;try{await savePrint(pc);if(!S.dirty)loadForm();render();flash('設定を保存しました')}catch(_){b.disabled=false;flash('保存できませんでした')}
+    }
+    else if(b.id==='tsave'){
+      const clean=d.map(f=>({id:f.id,label:(f.label||'').trim(),type:f.type,hint:(f.hint||'').trim(),req:f.type==='heading'?false:!!f.req,options:(f.type==='select'||f.type==='check')?(f.options||[]):[]}));
+      if(!clean.length){flash('項目が1つもありません');return}
+      if(clean.some(f=>!f.label)){flash('名前が空の項目があります');return}
+      if(clean.some(f=>(f.type==='select'||f.type==='check')&&!f.options.length)){flash('選択肢が空の項目があります');return}
+      b.disabled=true;
+      try{await saveTemplate(clean);S.tplDraft=null;S.delArm=null;render();flash('項目を保存しました')}
+      catch(_){b.disabled=false;flash('保存できませんでした。もう一度押してください')}
+    }
+  }
+});
+addEventListener('hashchange',()=>{if(route()!=='template'){S.delArm=null}if(route()==='write'&&!S.dirty)loadForm();S.msg='';render()});
+addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+$('#pcss').textContent=PCSS+'#printarea{display:none}@media print{body>*:not(#printarea){display:none!important}#printarea{display:block}body{background:#fff}}';
+render();
+connect();
+}
+</script>
+</body>
+</html>
