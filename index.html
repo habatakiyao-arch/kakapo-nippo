@@ -221,6 +221,9 @@ const ro=new ResizeObserver(fitPreview);ro.observe(document.body);
 function doPrint(list){
   const rot=S.pmode==='rot';
   $('#pmcss').textContent=rot?'@page{size:A4 portrait;margin:0}.rw{width:210mm;height:296mm;position:relative;overflow:hidden;break-after:page;page-break-after:always}.rw:last-child{break-after:auto;page-break-after:auto}.rw>.pp{position:absolute;top:0;left:210mm;width:297mm;height:210mm;min-height:0;padding:8mm;transform-origin:0 0;transform:rotate(90deg);break-after:auto;page-break-after:auto;overflow:hidden}':'@page{size:A4 landscape;margin:8mm}';
+  /* iPhone/iPadのSafariは用紙の余白・向きの指定を無視して余白を大きくとるため、少し小さくして1枚におさめる */
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios)$('#pmcss').textContent+=rot?'.rw{zoom:.84}':'.pp{width:100%!important;min-height:0!important;zoom:.88}.pp-l{min-height:120mm!important}';
   $('#printarea').innerHTML=list.map(r=>rot?'<div class="rw">'+printPage(r)+'</div>':printPage(r)).join('');/* スマホのブラウザはボタンを押した直後でないと印刷画面を出さないので、待たずに呼ぶ */
   try{window.print()}catch(_){flash('この画面では印刷できません。パソコンのブラウザで開いてください')}
 }
