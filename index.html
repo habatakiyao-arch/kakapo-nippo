@@ -150,10 +150,14 @@ function apply(j){
   if(j.me)S.me=j.me;
   if(Array.isArray(j.reports)){const m={};for(const r of j.reports)if(r&&r.date)m[r.date]={...r,values:{...(r.values||{})}};S.reports=m}
 }
+const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 async function refresh(){
+  const before=S.fields;
   try{apply(await api('load'));S.err=''}
   catch(e){S.err=e.message==='auth'?'LINE WORKSでの本人確認ができませんでした。リンクから開き直してください。':e.message==='forbidden'?'この事業所のLINE WORKSアカウントでは使えません。':e.message.startsWith('setup')?e.message:'読み込めませんでした。通信状態を確かめて、画面を開き直してください。'}
   if(!S.ready){S.ready=true;loadForm()}else if(!S.dirty)loadForm();
+  /* 項目の編集画面を開いたまま何も変えていなければ、最新の項目に置きかえる（古い項目で上書き保存しないため） */
+  if(S.tplDraft&&same(S.tplDraft,before)){S.tplDraft=null;S.delArm=null}
   if(route()!=='template'||!S.tplDraft)render();
 }
 async function saveReport(r,baseAt){const j=await api('saveReport',{report:r,baseAt});S.reports[r.date]={...j.report,values:{...(j.report.values||{})}};}
@@ -262,7 +266,7 @@ function viewHistory(){
 }
 /* ---- 項目の編集 ---- */
 function viewTemplate(){
-  if(!S.tplDraft)S.tplDraft=S.fields.map(f=>({...f,options:[...(f.options||[])]}));
+  if(!S.tplDraft){S.tplDraft=S.fields.map(f=>({...f,options:[...(f.options||[])]}));S.tplBase=S.fields}
   const d=S.tplDraft;
   return `<p class="note">日報に出てくる項目を、追加・名前の変更・並べ替え・削除できます。保存すると次に開いたときから全員の画面に反映されます。過去の日報の内容は消えません。</p>
   ${d.map((f,i)=>`<div class="trow" data-i="${i}">
@@ -358,12 +362,18 @@ main.addEventListener('click',async e=>{
       if(clean.some(f=>!f.label)){flash('名前が空の項目があります');return}
       if(clean.some(f=>(f.type==='select'||f.type==='check')&&!f.options.length)){flash('選択肢が空の項目があります');return}
       b.disabled=true;
+      /* 保存の直前に最新を確かめ、別の画面（LINE WORKS／ブラウザ）で変わっていたら上書きしない */
+      try{const j=await api('load');
+        if(Array.isArray(j.template)&&j.template.length&&S.tplBase&&!same(j.template,S.tplBase)){
+          apply(j);S.tplDraft=null;S.delArm=null;render();flash('別の画面で項目が変更されていました。最新の項目を表示したので、もう一度変更して保存してください');return}
+      }catch(_){b.disabled=false;flash('保存できませんでした。もう一度押してください');return}
       try{await saveTemplate(clean);S.tplDraft=null;S.delArm=null;render();flash('項目を保存しました')}
       catch(_){b.disabled=false;flash('保存できませんでした。もう一度押してください')}
     }
   }
 });
-addEventListener('hashchange',()=>{if(route()!=='template'){S.delArm=null}if(route()==='write'&&!S.dirty)loadForm();S.msg='';render()});
+addEventListener('hashchange',()=>{if(route()!=='template'){S.delArm=null;if(S.tplDraft&&same(S.tplDraft,S.fields))S.tplDraft=null}
+  else if(!S.tplDraft&&S.token&&!S.local)refresh();if(route()==='write'&&!S.dirty)loadForm();S.msg='';render()});
 addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 $('#pcss').textContent=PCSS+'#printarea{display:none}@media print{body>*:not(#printarea){display:none!important}#printarea{display:block}body{background:#fff}}';
 render();
