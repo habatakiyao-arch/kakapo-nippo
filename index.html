@@ -263,11 +263,15 @@ function viewWrite(){
 }
 /* ---- 過去の日報 ---- */
 function viewHistory(){
-  const q=S.q.trim();let list=Object.values(S.reports).sort((a,b)=>a.date<b.date?1:-1);
-  if(q)list=list.filter(r=>(r.date+' '+fmtDate(r.date)+' '+Object.values(r.values||{}).flat().join(' ')).includes(q));
   return `${S.err?`<div class="warn">${esc(S.err)}${S.loginBtn?' <button class="sm" id="relogin">もう一度ログイン</button>':''}</div>`:''}
   <div class="search"><input id="q" type="search" placeholder="名前・ことば・日付で探す" value="${esc(S.q)}" aria-label="日報を検索"></div>
-  <p class="note">${list.length}件${q?`（「${esc(q)}」を含む）`:''}</p>
+  <div id="hres">${histResults()}</div>`;
+}
+/* 検索結果だけを作る（入力欄は描き直さないので、日本語入力が途中で切れない） */
+function histResults(){
+  const q=S.q.trim();let list=Object.values(S.reports).sort((a,b)=>a.date<b.date?1:-1);
+  if(q)list=list.filter(r=>(r.date+' '+fmtDate(r.date)+' '+Object.values(r.values||{}).flat().join(' ')).includes(q));
+  return `<p class="note">${list.length}件${q?`（「${esc(q)}」を含む）`:''}</p>
   <div class="list">${list.length?list.map(r=>{const fs=r.fields||S.fields;const sum=fs.map(f=>valText(f,(r.values||{})[f.id])).filter(Boolean).join(' / ');return `<button class="item" data-d="${esc(r.date)}"><b>${esc(fmtDate(r.date))}</b><p>${esc(sum)||'（記入なし）'}</p></button>`}).join(''):`<div class="empty">${q?'見つかりませんでした':'まだ日報がありません。「今日の日報」から書き始めましょう。'}</div>`}</div>`;
 }
 /* ---- 項目の編集 ---- */
@@ -308,11 +312,12 @@ function setDate(d){if(!d)return;S.date=d;loadForm();S.msg='';render()}
 function shiftDate(n){const [y,m,d]=S.date.split('-').map(Number);const x=new Date(y,m-1,d+n);setDate(x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()))}
 
 const main=$('#main');
+main.addEventListener('compositionend',e=>{if(e.target.id==='q'){S.q=e.target.value;if($('#hres'))$('#hres').innerHTML=histResults()}});
 main.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.f){S.form[t.dataset.f]=t.value;S.dirty=true;const m=$('#msg');if(m&&!S.msg)m.textContent='まだ保存していない変更があります'}
   else if(t.dataset.c){const arr=[...main.querySelectorAll(`input[data-c="${CSS.escape(t.dataset.c)}"]:checked`)].map(x=>x.value);S.form[t.dataset.c]=arr;S.dirty=true}
-  else if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const n=$('#q');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}
+  else if(t.id==='q'){S.q=t.value;if(!e.isComposing&&$('#hres'))$('#hres').innerHTML=histResults()}
   else if(t.dataset.k&&route()==='template'){
     const i=+t.closest('.trow').dataset.i,f=S.tplDraft[i],k=t.dataset.k;
     if(k==='req')f.req=t.checked;
