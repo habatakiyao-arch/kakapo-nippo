@@ -149,6 +149,8 @@ function apply(j){
   if(j.print)S.pc={...DEFAULT_PRINT,...j.print};
   if(j.me)S.me=j.me;
   if(Array.isArray(j.reports)){const m={};for(const r of j.reports)if(r&&r.date)m[r.date]={...r,values:{...(r.values||{})}};S.reports=m}
+  /* 最初に開いたとき、今日の日報がまだなければ、印刷の日付を一番新しい日報の日にする */
+  if(!S.pInit){S.pInit=true;if(!inRange().length){const ds=Object.keys(S.reports).sort();if(ds.length){S.pFrom=S.pTo=ds[ds.length-1]}}}
 }
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 async function refresh(){
@@ -210,7 +212,7 @@ function viewPrint(){
   <div class="page"><div class="prow"><label>はじめ<input type="date" id="pf" value="${esc(S.pFrom)}"></label><label>おわり<input type="date" id="pt" value="${esc(S.pTo)}"></label></div>
   <div class="prow" style="margin-top:12px" role="radiogroup" aria-label="印刷の向き"><label class="pm"><input type="radio" name="pm" value="land"${S.pmode==='land'?' checked':''}> A4横で印刷する（印刷の設定で「横」を選べるとき）</label><label class="pm"><input type="radio" name="pm" value="rot"${S.pmode==='rot'?' checked':''}> A4縦の設定のまま印刷して、紙を横にして読む</label></div>
   <div class="bar"><button class="sm" data-rg="day">この日だけ</button><button class="sm" data-rg="month">この月まるごと</button><button class="sm" data-rg="prev">先月まるごと</button></div>
-  <div class="bar">${S.inClient?`<button class="pri" id="ext">ブラウザで開いて印刷する</button>`:`<button class="pri" id="psave"${list.length?'':' disabled'}>印刷する（${list.length}日分）</button>`}<span class="msg" id="msg" role="status">${esc(S.msg)}</span></div></div>
+  <div class="bar">${S.inClient?`<button class="pri" id="ext">ブラウザで開いて印刷する</button>`:`<button class="pri" id="psave">印刷する（${list.length}日分）</button>`}<span class="msg" id="msg" role="status">${esc(S.msg)}</span></div></div>
   <h2 class="sec" style="margin-top:24px">見本${list.length?`（${esc(fmtDate(list[0].date))}）`:''}</h2>
   ${list.length?`<div class="pv" id="pv"><div class="pvin">${printPage(list[0])}</div></div>`:'<div class="empty">この期間に保存した日報がありません。</div>'}`;
 }
@@ -219,7 +221,8 @@ const ro=new ResizeObserver(fitPreview);ro.observe(document.body);
 function doPrint(list){
   const rot=S.pmode==='rot';
   $('#pmcss').textContent=rot?'@page{size:A4 portrait;margin:0}.rw{width:210mm;height:296mm;position:relative;overflow:hidden;break-after:page;page-break-after:always}.rw:last-child{break-after:auto;page-break-after:auto}.rw>.pp{position:absolute;top:0;left:210mm;width:297mm;height:210mm;min-height:0;padding:8mm;transform-origin:0 0;transform:rotate(90deg);break-after:auto;page-break-after:auto;overflow:hidden}':'@page{size:A4 landscape;margin:8mm}';
-  $('#printarea').innerHTML=list.map(r=>rot?'<div class="rw">'+printPage(r)+'</div>':printPage(r)).join('');setTimeout(()=>{try{window.print()}catch(_){flash('この画面では印刷できません。パソコンのブラウザで開いてください')}},100)
+  $('#printarea').innerHTML=list.map(r=>rot?'<div class="rw">'+printPage(r)+'</div>':printPage(r)).join('');/* スマホのブラウザはボタンを押した直後でないと印刷画面を出さないので、待たずに呼ぶ */
+  try{window.print()}catch(_){flash('この画面では印刷できません。パソコンのブラウザで開いてください')}
 }
 function fieldsForDate(){
   const r=S.reports[S.date];const list=S.fields.map(f=>({...f}));
@@ -336,7 +339,7 @@ main.addEventListener('click',async e=>{
     if(b.dataset.rg==='day'){S.pTo=S.pFrom}
     else{const yy=b.dataset.rg==='prev'?(m===1?y-1:y):y,mm=b.dataset.rg==='prev'?(m===1?12:m-1):m;S.pFrom=`${yy}-${pad(mm)}-01`;S.pTo=`${yy}-${pad(mm)}-${pad(new Date(yy,mm,0).getDate())}`}
     render();return}
-  if(b.id==='psave'){const list=inRange();if(list.length)doPrint(list);return}
+  if(b.id==='psave'){const list=inRange();if(list.length)doPrint(list);else flash('この期間に保存した日報がありません。「はじめ」「おわり」の日付を変えてください');return}
   if(b.id==='ext'){try{woff.openWindow({url:location.origin+location.pathname+'#print',external:true})}catch(_){flash('開けませんでした。アドレスをコピーしてブラウザに貼ってください')}return}
   if(b.id==='copy'){
     const txt=reportText(S.date,fieldsForDate(),S.form);
