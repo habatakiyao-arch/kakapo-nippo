@@ -66,12 +66,14 @@ button:disabled{opacity:.45;cursor:default}
 .scroll{overflow-x:auto}
 .prow{display:flex;gap:12px;flex-wrap:wrap}.prow label{display:grid;gap:4px;font-weight:700}
 .lb{font-weight:700;display:grid;gap:6px}
+.pm{display:flex!important;align-items:center;gap:8px;font-weight:500!important;min-height:44px}.pm input{width:20px;height:20px;min-height:0}
 .pv{overflow:hidden;background:#8a8f96;border-radius:10px;padding:0}.pvin{transform-origin:0 0;width:1123px;padding:30px;background:#fff}
 .empty{text-align:center;color:var(--sub);padding:40px 10px}
 @media(max-width:600px){.trow .r1{grid-template-columns:minmax(0,1fr)}.stamp{width:70px;height:70px;font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.stamp.new{animation:pon .35s ease-out}@keyframes pon{from{transform:rotate(-12deg) scale(1.6);opacity:0}}}
 </style>
 <style id="pcss"></style>
+<style id="pmcss"></style>
 </head>
 <body>
 <header>
@@ -132,7 +134,7 @@ const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return `${y}年${m}月$
 const fmtTime=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const newId=()=>'f_'+Math.random().toString(36).slice(2,9);
 
-const S={pc:DEFAULT_PRINT,me:{name:''},token:'',err:'',pFrom:today(),pTo:today(),fields:DEFAULT_FIELDS,tplSaved:false,reports:{},date:today(),form:{},dirty:false,ready:false,local:false,tplDraft:null,q:'',msg:'',justSaved:false,delArm:null};
+const S={pmode:(()=>{try{return localStorage.getItem('nippo.pmode')||'land'}catch(_){return 'land'}})(),inClient:false,pc:DEFAULT_PRINT,me:{name:''},token:'',err:'',pFrom:today(),pTo:today(),fields:DEFAULT_FIELDS,tplSaved:false,reports:{},date:today(),form:{},dirty:false,ready:false,local:false,tplDraft:null,q:'',msg:'',justSaved:false,delArm:null};
 
 /* ---- 保存先：Google Apps Script（LINE WORKSのログインで本人確認） ---- */
 async function api(action,body){
@@ -161,6 +163,7 @@ async function connect(){
   try{
     await woff.init({woffId:WOFF_ID});
     try{inClient=!!woff.isInClient()}catch(_){}
+    S.inClient=inClient;
     if(!inClient&&!woff.isLoggedIn()){
       /* ログインのくり返しを防ぐ：1分以内に2回目は自動で飛ばさない */
       let last=0;try{last=+sessionStorage.getItem('nippo.loginTry')||0}catch(_){}
@@ -192,16 +195,21 @@ function printPage(r){
 function inRange(){const a=S.pFrom<=S.pTo?S.pFrom:S.pTo,b=S.pFrom<=S.pTo?S.pTo:S.pFrom;return Object.values(S.reports).filter(r=>r.date>=a&&r.date<=b).sort((x,y)=>x.date<y.date?-1:1)}
 function viewPrint(){
   const list=inRange();
-  return `<p class="note">保存した日報を、A4横（1日1枚）で印刷します。スマホのLINE WORKSの中では印刷できないことがあるので、そのときは「パソコンのブラウザで開く」を押してください。PDFにしたいときは、印刷先で「PDFに保存」を選びます。</p>
+  return `<p class="note">保存した日報を、1日1枚で印刷します。PDFにしたいときは、印刷先で「PDFに保存」を選びます。</p>
+  ${S.inClient?'<div class="warn">LINE WORKSの中からは印刷できません。下のボタンを押すとブラウザで開くので、そこで印刷してください（最初にLINE WORKSのログインが出ます）。</div>':''}
   <div class="page"><div class="prow"><label>はじめ<input type="date" id="pf" value="${esc(S.pFrom)}"></label><label>おわり<input type="date" id="pt" value="${esc(S.pTo)}"></label></div>
+  <div class="prow" style="margin-top:12px" role="radiogroup" aria-label="印刷の向き"><label class="pm"><input type="radio" name="pm" value="land"${S.pmode==='land'?' checked':''}> A4横で印刷する（印刷の設定で「横」を選べるとき）</label><label class="pm"><input type="radio" name="pm" value="rot"${S.pmode==='rot'?' checked':''}> A4縦の設定のまま印刷して、紙を横にして読む</label></div>
   <div class="bar"><button class="sm" data-rg="day">この日だけ</button><button class="sm" data-rg="month">この月まるごと</button><button class="sm" data-rg="prev">先月まるごと</button></div>
-  <div class="bar"><button class="pri" id="psave"${list.length?'':' disabled'}>印刷する（${list.length}日分）</button><button id="ext">パソコンのブラウザで開く</button><span class="msg" id="msg" role="status">${esc(S.msg)}</span></div></div>
+  <div class="bar">${S.inClient?`<button class="pri" id="ext">ブラウザで開いて印刷する</button>`:`<button class="pri" id="psave"${list.length?'':' disabled'}>印刷する（${list.length}日分）</button>`}<span class="msg" id="msg" role="status">${esc(S.msg)}</span></div></div>
   <h2 class="sec" style="margin-top:24px">見本${list.length?`（${esc(fmtDate(list[0].date))}）`:''}</h2>
   ${list.length?`<div class="pv" id="pv"><div class="pvin">${printPage(list[0])}</div></div>`:'<div class="empty">この期間に保存した日報がありません。</div>'}`;
 }
 function fitPreview(){const pv=$('#pv');if(!pv)return;const inn=pv.firstElementChild;const sc=Math.min(1,pv.clientWidth/1123);inn.style.transform=`scale(${sc})`;pv.style.height=(inn.scrollHeight*sc+4)+'px'}
 const ro=new ResizeObserver(fitPreview);ro.observe(document.body);
-function doPrint(list){$('#printarea').innerHTML=list.map(printPage).join('');setTimeout(()=>{try{window.print()}catch(_){flash('この画面では印刷できません。パソコンのブラウザで開いてください')}},100)
+function doPrint(list){
+  const rot=S.pmode==='rot';
+  $('#pmcss').textContent=rot?'@page{size:A4 portrait;margin:0}.rw{width:210mm;height:296mm;position:relative;overflow:hidden;break-after:page;page-break-after:always}.rw:last-child{break-after:auto;page-break-after:auto}.rw>.pp{position:absolute;top:0;left:210mm;width:297mm;height:210mm;min-height:0;padding:8mm;transform-origin:0 0;transform:rotate(90deg);break-after:auto;page-break-after:auto;overflow:hidden}':'@page{size:A4 landscape;margin:8mm}';
+  $('#printarea').innerHTML=list.map(r=>rot?'<div class="rw">'+printPage(r)+'</div>':printPage(r)).join('');setTimeout(()=>{try{window.print()}catch(_){flash('この画面では印刷できません。パソコンのブラウザで開いてください')}},100)
 }
 function fieldsForDate(){
   const r=S.reports[S.date];const list=S.fields.map(f=>({...f}));
@@ -297,7 +305,7 @@ main.addEventListener('input',e=>{
     else f[k]=t.value;
   }
 });
-main.addEventListener('change',e=>{const t=e.target;if(t.id==='pf'||t.id==='pt'){if(t.value){if(t.id==='pf')S.pFrom=t.value;else S.pTo=t.value}render();return}if(t.id==='dp'){if(S.dirty){flash('先に保存するか、変更を取り消してから日付を変えてください');t.value=S.date;return}setDate(t.value)}});
+main.addEventListener('change',e=>{const t=e.target;if(t.name==='pm'){S.pmode=t.value;try{localStorage.setItem('nippo.pmode',t.value)}catch(_){}return}if(t.id==='pf'||t.id==='pt'){if(t.value){if(t.id==='pf')S.pFrom=t.value;else S.pTo=t.value}render();return}if(t.id==='dp'){if(S.dirty){flash('先に保存するか、変更を取り消してから日付を変えてください');t.value=S.date;return}setDate(t.value)}});
 main.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.d){if(S.dirty){location.hash='#write';flash('保存していない変更があります。先に保存してください');return}S.date=b.dataset.d;loadForm();location.hash='#write';return}
@@ -319,7 +327,7 @@ main.addEventListener('click',async e=>{
     else{const yy=b.dataset.rg==='prev'?(m===1?y-1:y):y,mm=b.dataset.rg==='prev'?(m===1?12:m-1):m;S.pFrom=`${yy}-${pad(mm)}-01`;S.pTo=`${yy}-${pad(mm)}-${pad(new Date(yy,mm,0).getDate())}`}
     render();return}
   if(b.id==='psave'){const list=inRange();if(list.length)doPrint(list);return}
-  if(b.id==='ext'){try{woff.openWindow({url:location.href,external:true})}catch(_){flash('開けませんでした。アドレスをコピーしてブラウザに貼ってください')}return}
+  if(b.id==='ext'){try{woff.openWindow({url:location.origin+location.pathname+'#print',external:true})}catch(_){flash('開けませんでした。アドレスをコピーしてブラウザに貼ってください')}return}
   if(b.id==='copy'){
     const txt=reportText(S.date,fieldsForDate(),S.form);
     try{await navigator.clipboard.writeText(txt);flash('コピーしました。LINE WORKSに貼り付けできます')}
