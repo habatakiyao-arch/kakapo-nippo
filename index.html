@@ -162,7 +162,7 @@ async function refresh(){
   if(S.tplDraft&&same(S.tplDraft,before)){S.tplDraft=null;S.delArm=null}
   if(route()!=='template'||!S.tplDraft)render();
 }
-async function saveReport(r,baseAt){const j=await api('saveReport',{report:r,baseAt});S.reports[r.date]={...j.report,values:{...(j.report.values||{})}};}
+async function saveReport(r,baseAt){const j=await api('saveReport',{report:r,baseAt});S.sent=j.sent||null;S.reports[r.date]={...j.report,values:{...(j.report.values||{})}};}
 async function savePrint(pc){await api('savePrint',{print:pc});S.pc=pc}
 async function saveTemplate(fields){await api('saveTemplate',{template:fields});S.fields=fields;S.tplSaved=true}
 async function connect(){
@@ -338,7 +338,7 @@ main.addEventListener('click',async e=>{
     const old=S.reports[S.date];const allF=[...fs.map(({id,label,type,hint})=>({id,label,type,hint:hint||''}))];
     if(old&&Array.isArray(old.fields))for(const f of old.fields)if(!allF.some(x=>x.id===f.id))allF.push(f);
     const rec={date:S.date,values:{...S.form},fields:allF};
-    try{await saveReport(rec,old?old.at:0);S.dirty=false;S.justSaved=true;S.msg='保存しました';render();flash('保存しました')}
+    try{await saveReport(rec,old?old.at:0);S.dirty=false;S.justSaved=true;S.msg='保存しました'+(S.sent==='sent'?'（トークに送りました）':S.sent?'（トークには送れませんでした）':'');render();flash(S.msg)}
     catch(err){b.disabled=false;if(err.message==='conflict'){const cur=err.data&&err.data.report;flash('ほかの人が先にこの日の日報を保存しました（'+((cur&&cur.byName)||'')+'）。内容を確かめてから、もう一度保存してください');if(cur){S.reports[S.date]={...cur,values:{...(cur.values||{})}};}}else flash('保存できませんでした。通信状態を確かめて、もう一度押してください')}
     return}
   if(b.id==='relogin'){try{sessionStorage.removeItem('nippo.loginTry')}catch(_){}try{woff.login({redirectUri:location.origin+location.pathname})}catch(_){}return}
