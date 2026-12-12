@@ -258,7 +258,7 @@ function viewWrite(){
     ${r?`<div class="stamp${S.justSaved?' new':''}"><span>記録済<small>${esc(fmtTime(r.at))}</small><small>${esc(r.byName||'')}</small></span></div>`:''}
    </div>
    ${fs.map(f=>f.type==='heading'?`<h2 class="sec">${esc(f.label)}</h2>`:`<div class="fld">${f.type==='check'?`<span class="lb">`:`<label for="in_${esc(f.id)}">`}${esc(f.label)}${f.req?'<span class="req">必須</span>':''}${f.gone?' <span class="gone">（削除した項目・以前の記録）</span>':''}${f.hint&&f.type!=='number'?`<span class="hint">${esc(f.hint)}</span>`:''}${f.type==='number'&&f.hint?`<span class="hint">単位：${esc(f.hint)}</span>`:''}${f.type==='check'?'</span>':'</label>'}${inputHtml(f)}</div>`).join('')}
-   <div class="bar"><button class="pri" id="save">${r?'上書き保存':'保存する'}</button><button id="copy">LINE WORKS用にコピー</button>${r?'<button id="toprint">この日を印刷</button>':''}<span class="msg" id="msg" role="status">${esc(S.msg||(S.dirty?'まだ保存していない変更があります':''))}</span></div>
+   <div class="bar"><button class="pri" id="save">${r?'上書き保存':'保存する'}</button><button id="copy">${S.date===today()?'今日の日報をコピーする':'この日の日報をコピーする'}</button>${r?'<button id="toprint">この日を印刷</button>':''}<span class="msg" id="msg" role="status">${esc(S.msg||(S.dirty?'まだ保存していない変更があります':''))}</span></div>
   </div>`;
 }
 /* ---- 過去の日報 ---- */
