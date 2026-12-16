@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>性暴力の疑い 対応ナビ</title>
+<meta name="claude:search" content="こどもへの性暴力や不適切な行為の疑いに気づいたときに、職員と対応チームが質問に答えながら次にすることを順番に確認できるワークフロー画面。選択肢を選ぶと手順と留意点が表示され、最後に経過記録をコピーできる。報告ルール・対応ルールのナビ、チェックリスト。">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d5a63,#a6a4b4);--acc:light-dark(#1d2bd8,#8c95ff);--accbg:light-dark(#eef0ff,#1a1d3c);--line:light-dark(#dcdbe2,#2c2e44);--warn:light-dark(#b3261e,#ff8a80);--warnbg:light-dark(#fff1ef,#2e1614);--card:light-dark(#f7f7fa,#14162a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:18px 16px 14px}
+header .in,main{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:22px;line-height:1.3;font-weight:800}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav.ph{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+nav.ph span{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
+nav.ph span.on{background:#fff;color:#1d2bd8;font-weight:600}
+main{padding:20px 16px 60px}
+h2{font-size:26px;line-height:1.3;margin:4px 0 12px}
+.kick{font-size:13px;color:var(--acc);font-weight:600}
+.box{border-left:4px solid var(--acc);background:var(--accbg);padding:12px 14px;margin:14px 0;border-radius:0 8px 8px 0}
+.box.w{border-color:var(--warn);background:var(--warnbg)}
+.box h3{margin:0 0 6px;font-size:15px}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:3px 0}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;min-height:56px}
+.opt:hover{border-color:var(--acc)}.opt b{display:block;font-size:17px}.opt small{color:var(--mut);font-size:14px}
+.opt.sel{border-color:var(--acc);background:var(--accbg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.it{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.it p{margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;padding:8px 14px;min-height:44px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:76px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--acc)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{font:inherit;font-weight:600;padding:12px 20px;min-height:48px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn.s{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.d{background:transparent;color:var(--warn);border:1.5px solid var(--warn)}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;font:14px/1.7 "Noto Sans JP",sans-serif}
+.note{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;display:none}
+@media(prefers-reduced-motion:no-preference){.opt,.seg button{transition:border-color .15s,background .15s}}
+</style></head><body>
+<header><div class="in"><a href="../" style="color:#fff;font-size:13px;opacity:.9">← 日報にもどる</a><h1>性暴力の疑い 対応ナビ</h1><p>放課後等デイサービスかかぽ　報告ルール・対応ルール（令和8年11月25日）に沿って進みます</p><nav class="ph" id="ph"></nav></div></header>
+<main id="app"><p>読み込み中…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const KEY='kakapo-sv-navi-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const box=(t,a,w)=>`<div class="box${w?' w':''}"><h3>${t}</h3>${Array.isArray(a)?ul(a):a}</div>`;
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+
+const TEAM=[['チーム長（責任者）','代表取締役'],['被害児童・保護者担当','管理者（兼 児童発達支援管理責任者）または被害児をよく知る現場スタッフ'],['加害が疑われる者担当','代表取締役、管理者'],['対外調整担当','代表取締役']];
+const EXT=['八尾市障がい福祉課','大阪府社会福祉協議会 運営適正化委員会（福祉サービス苦情解決委員会）','ほっぷ','八尾警察署','子ども家庭センター','八尾少年サポートセンター'];
+const FUTEKISETSU=['私的な連絡先（SNS・ゲーム・メール等）を交換し、私的なやり取りをする','休日や放課後に二人きりで私的に会う','保護者の承諾なく、こどもの自宅で二人きりになる','こどもを自宅に招き、二人きりになる','不必要に一人だけ車に乗せて送迎する','私物スマホやルール外の方法で写真・動画を撮影・管理する','業務上必要な範囲外で写真・動画を撮る','用務がないのに別室に呼び出すなど、密室で二人きりになろうとする','更衣を伴う活動で、不必要に二人きりで更衣室等を使う','必要以上に長く抱きしめる、膝に乗せるなど不必要な接触（未就学児の膝乗せ・おんぶは業務としてあり得る）','業務上必要ないのにマッサージをする／させる','視覚障害児の誘導で必要以上に距離が近い','発達段階や特性から見て不必要な排せつ介助をしようとする','一人でしたいと意思表示しているのに排せつ・入浴・着替えの介助に入る','特に必要なく特定のこどもだけ排せつ介助しようとする','大勢の目がある中で更衣させる','特定のこどもに高価な物を与える、理由なく態度を変える','容姿などを過度にほめる','特定のこどもの介助を理由なく担当しようとする','衣服や持ち物を理由なく触る・借りる','職員が過度に肌を露出する（性的手なずけにつながり得る）'];
+const HENKA=['体調不良（頭痛・腹痛・吐き気・だるさ）','過呼吸・動悸・過度な発汗','眠れない、怖い夢、寝ているときに叫ぶ','食欲不振・過食','頻尿・夜尿・下痢など','元気がない／過度に元気','情緒不安定','集中力低下・ぼんやり','イライラしている','自信をなくす・自分を下げる','人と接したがらない／距離が近すぎる','体を触られる・肌を見られるのを嫌がる','性的な話題を過度に避ける／性的な言動が増える','反抗的・乱暴になる、家出など','自傷行為','特定の人を過度に避ける／過度に近づく'];
+const KIKITORI=['聴く内容は最小限。こどもが自分から話したことだけを聴き、それ以上は尋ねない','何度も聴かない。最初は最小限にし、その後は専門家につなぐ','「記憶の汚染」を防ぐため、誘導せず、こどもが使った言葉だけを使う','驚き・ショック・怒りを顔に出さず、穏やかに傾聴する','聴いた内容は、こどもと自分が言った言葉をそのまま記録する（本人の同意と負担の確認ができれば録音も検討）','私用端末で録音した場合は、報告後に業務用端末へ移し、管理職の確認のもとで速やかに削除する','組織内・家族・関係機関に共有することをこどもに伝える。「誰にも言わないで」と言われたら不安を聴き、あなたを守るために秘密にできないことを丁寧に説明する'];
+
+/* ステップ定義
+ type: choice(1つ選ぶ) / tri(各項目に 必要・不要・検討中) / check(チェック) / form(記入) / info
+*/
+const S={
+start:{ph:'開始',t:'いま、どの立場で使いますか？',type:'choice',opts:[
+ {v:'staff',l:'気づいた・打ち明けられた（職員）',d:'報告ルールに沿って、報告までを案内します',n:'s_what'},
+ {v:'team',l:'報告を受けた・対応する（対応チーム）',d:'対応ルールに沿って、会議①〜⑤を案内します',n:'t_recv'}]},
+
+/* ===== 職員：報告ルール ===== */
+s_what:{ph:'報告',t:'何がありましたか？',type:'choice',opts:[
+ {v:'disclose',l:'こどもから打ち明けられた',n:'s_listen'},
+ {v:'sv',l:'職員の性暴力の疑いを見聞きした',n:'s_urgent'},
+ {v:'inap',l:'職員の「不適切な行為」を見聞きした',n:'s_inap'},
+ {v:'iwakan',l:'こどもの様子に、言葉にできない違和感がある',d:'性暴力とまでは言えなくても相談してよい',n:'s_henka'}]},
+s_listen:{ph:'報告',t:'打ち明けられたときの聴き方',type:'check',items:KIKITORI,lead:'確認できたものにチェックしてください。全部できていなくても先に進めます。',n:'s_urgent'},
+s_inap:{ph:'報告',t:'見聞きしたのはどれに近いですか？',type:'check',items:FUTEKISETSU,lead:'あてはまるものにチェック（複数可）。ぴったりでなくても報告してかまいません。',n:'s_urgent'},
+s_henka:{ph:'報告',t:'気になるこどもの変化',type:'check',items:HENKA,lead:'あてはまるものにチェック。これらは性暴力以外の理由でも起こるので、決めつけずに相談・記録することが大切です。',n:'s_form'},
+s_urgent:{ph:'報告',t:'今、こどもの安全はすぐ守れていますか？',type:'choice',opts:[
+ {v:'safe',l:'安全は確保できている',n:'s_form'},
+ {v:'danger',l:'けが・命の危険、今まさに起きている',n:'s_danger'}]},
+s_danger:{ph:'報告',t:'まず、こどもの安全を確保してください',type:'info',html:()=>box('今すぐ',['その場からこどもを離し、ひとりにしない','けがや命の危険があるときは 119、犯罪が今起きているときは 110','すぐに代表取締役または管理者へ電話'],1)+'<p class="note">この画面は本ルールに明記された手順ではなく、緊急時の一般的な安全確保の案内です。</p>',n:'s_form'},
+s_form:{ph:'報告',t:'報告する内容をメモします',type:'form',lead:'こどもの名前はイニシャルなどにしてください。この画面の内容はこの端末にだけ保存されます。',fields:[['itsu','いつ'],['doko','どこで'],['nani','何をしているときに'],['mita','何を見聞きしたか（こどもの言葉はそのまま）',1],['jibun','それに対して自分はどうしたか',1]],n:'s_to'},
+s_to:{ph:'報告',t:'誰に報告しますか？',type:'choice',lead:'できるだけ早く、遅くともその日のうちに報告します。',opts:[
+ {v:'takaoka',l:'代表取締役（株式会社想立）',n:'s_done'},
+ {v:'kimura',l:'管理者',n:'s_done'},
+ {v:'ext',l:'上の2人に言いにくい・関係している',d:'外部の窓口に相談することもできます',n:'s_ext'}]},
+s_ext:{ph:'報告',t:'外部の相談・通報窓口',type:'info',html:()=>box('窓口',EXT)+'<p class="note">連絡先は事業所の掲示や名簿で確認してください（このアプリには電話番号を載せていません）。</p>',n:'s_done'},
+s_done:{ph:'報告',t:'報告メモができました',type:'done',html:()=>box('報告するときに',['他の人に聞かれない場所で、直接または電話で伝える','報告したことを理由に不利益な扱いを受けることはありません','報告を受けた人は、すぐ対応チームに共有します'])},
+
+/* ===== 対応チーム：対応ルール ===== */
+t_recv:{ph:'初期対応',t:'報告を受けました',type:'check',lead:'疑いの段階でも重く受け止め、原則その日のうちに対応チームで共有し、チーム会議①を開きます。',items:['対応チーム内で共有した','チーム会議①の日時を決めた','相談・報告した人と内容の共有範囲を最小限にした','相談・報告した人に不利益な扱いをしないことを確認した'],pre:()=>'<table>'+TEAM.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')+'</table><p class="note">責任者・対応者に加害の疑いがある場合、その人は対応から外れ、必要に応じて新たに任命します。</p>',n:'t_c1who'},
+t_c1who:{ph:'初期対応',t:'加害が疑われる人は、対応チームのメンバーですか？',type:'choice',opts:[
+ {v:'no',l:'いいえ',n:'t_c1'},
+ {v:'yes',l:'はい（代表取締役または管理者）',n:'t_c1alt'}]},
+t_c1alt:{ph:'初期対応',t:'対応者を入れ替えます',type:'form',lead:'加害が疑われる人は対応に当たりません。代わりの責任者・対応者を記録してください。',fields:[['alt','新たに任命した責任者・対応者']],n:'t_c1'},
+t_c1:{ph:'初期対応',t:'チーム会議①　初期対応の方針',type:'tri',items:[
+ ['police','すぐに警察へ通報・相談したほうがよい事案か'],
+ ['gov','所管行政庁等（八尾市障がい福祉課など）へ通告・相談が必要か'],
+ ['med','医療機関を速やかに受診させる必要があるか'],
+ ['pro','その他の専門家（被害者支援機関・弁護士・公認心理師など）へ相談が必要か'],
+ ['avoid','被害を受けたこども（または全てのこども）と、加害が疑われる職員の一時的な接触回避が必要か'],
+ ['care','保護・支援のための措置が今の段階から必要か'],
+ ['parent','被害を受けたこどもの保護者へすぐ連絡してよい状況か'],
+ ['niji','二次被害（責められる・うわさ・誹謗中傷）を防ぐ対応が必要か']],
+ lead:'各項目について「必要／不要／検討中」を選び、必要なら担当を書きます。',n:'t_c1act'},
+t_c1act:{ph:'初期対応',t:'会議①で決めたことを実行します',type:'check',dyn:true,n:'t_c2'},
+
+t_c2:{ph:'調査',t:'チーム会議②　調査の方針',type:'tri',items:[
+ ['ev','保全すべき客観証拠はあるか（誰がどこに保管するか）'],
+ ['already','警察・行政がすでに捜査・調査を始めているか、指示や助言があるか'],
+ ['expert','弁護士や心理職など専門家と連携して調査すべきか'],
+ ['hear','事業所による聴き取りが必要か（誰が・誰に・いつ・どこで・何を）'],
+ ['hearpt','聴き取る人が留意点を理解しているか']],
+ pre:()=>box('重要',['こどもへの聴き取りは難易度が高い。最小限にし、犯罪の疑いがあれば警察などに速やかに通報・相談する','加害が疑われる職員への聴き取りも、犯罪の疑いがあれば警察などと連携して行う','早くから行政に相談し、できるだけ一体的に調査する'],1),n:'t_ev'},
+t_ev:{ph:'調査',t:'証拠の保全',type:'check',lead:'あるものにチェックし、保全してください。閲覧は原則対応チームだけ。誰がいつ管理・閲覧したかを記録します。',items:['防犯カメラ・写真・録音','SNS・メッセージアプリ・メールのやり取り','出退勤記録、部屋の施錠記録、鍵の管理状況','こどもへの行為を直接見た人の記録','使われた物、こどもの衣服など（洗わずに保全。保管方法は保護者・こどもと相談）'],n:'t_hear'},
+t_hear:{ph:'調査',t:'聴き取りの進め方',type:'check',lead:'事業所で聴き取りを行う場合のポイントです。',items:['本人の同意と負担を確認し、可能なら録音・録画（難しければ筆記役が言葉どおり記録）','静かで落ち着いた場所で、誘導・高圧的な質問をしない','参加者は聴く人と立会人のみ（加害が疑われる職員が弁護士の立会いや録音を求めたら認める）','評価前なので公正・中立に対応する','加害が疑われる職員に、こどもへの働きかけは処分対象・証拠隠滅罪の可能性があると事前に説明した'],
+ pre:()=>box('事業所での聴き取りを最小限にし、すぐ専門機関と連携するケース',['乳児・心身が弱っているなど、特に専門性が必要（必要に応じて保護者に聴く）','加害者や内容に明らかな客観証拠があり、聴き取りの要否を警察などと相談すべき','こども・保護者が聴き取りを拒否している'])+box('ほかの関係者からも情報を集めるケース',['当事者の主張が食い違う','目撃者がいるとわかった','当事者と接触できない']),n:'t_c3'},
+t_c3:{ph:'調査',t:'チーム会議③　事実の評価',type:'choice',lead:'十分な情報が集まった、またはこれ以上集めるのが難しくなった時点で、把握している情報をもとに判断します。警察・行政と連携した場合は、その判断と整合させます。',opts:[
+ {v:'sv',l:'性暴力の事実があると評価する',d:'ア 加害が疑われる者の供述＋整合する客観証拠・第三者証言／イ 供述とこどもの申告が整合／ウ 申告と整合する客観証拠・証言があり信用できる／エ 客観証拠・信用できる証言から直接判断できる',n:'t_c3basis'},
+ {v:'inap',l:'不適切な行為があったと評価する',n:'t_inap'},
+ {v:'none',l:'事実があると評価できない',n:'t_none'}]},
+t_c3basis:{ph:'調査',t:'評価の根拠',type:'check',items:['ア 加害が疑われる者の供述と、整合する客観証拠や第三者の証言','イ 加害が疑われる者の供述と、こどもの相談・申告が整合','ウ こども・保護者の申告と整合する客観証拠や証言があり、申告が信用できる','エ 客観証拠や信用できる第三者の証言から直接判断できる'],n:'t_c4'},
+t_inap:{ph:'調査',t:'不適切な行為の程度は？',type:'choice',opts:[
+ {v:'heavy',l:'重大な不適切な行為',d:'性暴力があった場合に準じて対応',n:'t_c4'},
+ {v:'light',l:'初回で比較的軽微',d:'指導・研修受講命令と経過観察',n:'t_c4'},
+ {v:'repeat',l:'指導したのに繰り返した',d:'性暴力があった場合に準じて対応',n:'t_c4'}]},
+t_none:{ph:'調査',t:'事実と評価できなかった場合',type:'info',html:()=>box('重要',['加害が疑われた人に懲罰的な対応をしない','うわさなどで特定の職員やこどもが不利益を受けないよう、人権・尊厳・メンタルヘルスに十分配慮する'],1),n:'t_c4'},
+
+t_c4:{ph:'調査後の対応',t:'チーム会議④　その後の対応方針',type:'tri',pre:()=>measure(),items:[
+ ['ikou','被害を受けたこども・保護者の意向を確認できそうか（誰がどう確認するか）'],
+ ['sched','防止措置や保護・支援をどんなスケジュールで行うか'],
+ ['niji2','うわさ・誹謗中傷など二次被害を防ぐ対応'],
+ ['tell','決めた方針を、誰がどう被害を受けたこども・保護者に伝えるか'],
+ ['sup','被害を受けたこどもにどんな支援をし、誰が対応するか'],
+ ['info','どの支援機関の情報を提供するか'],
+ ['others','ほかに支援が必要なこどもがいるか'],
+ ['op','ほかのこどもの保護者への説明が必要か'],
+ ['punish','（性暴力の事実ありの場合）どんな指導・処分をし、手続きは誰が行うか'],
+ ['staffcare','対応している職員の心身に問題はないか']],n:'t_care'},
+t_care:{ph:'調査後の対応',t:'保護と支援',type:'check',items:['被害を受けたこどもと、性暴力を行ったと認める者との接触を避けた','支援機関などの情報を、こども・保護者に提供した','こども・保護者からの相談に誠実に対応している','ほかのこどもや保護者に必要な対応をした','ケアが必要な職員に対応した','こどもに分かりやすく説明し、安心感を与えた'],n:'t_c5'},
+t_c5:{ph:'再発防止',t:'チーム会議⑤　再発防止策',type:'form',pre:()=>box('検討の視点',['個別の原因だけでなく、背景の要因や組織・運営の根本的な課題も踏まえる','個人の責任追及ではなく、客観的にどうすれば防げるかを議論する','組織文化や体制をどう改善できるかという観点で考える']),fields:[['cause','このような事案が起きた原因は何か',1],['plan','今後起きないためにできる再発防止策',1],['who','誰が、どのように、どんなスケジュールで進めるか',1]],n:'t_done'},
+t_done:{ph:'再発防止',t:'対応の記録ができました',type:'done',html:()=>box('関係機関（必要に応じて連携）',['八尾警察署','八尾少年サポートセンター','八尾市障がい福祉課','関係する放課後等デイサービス','関係する相談支援専門員','福祉サービス苦情解決委員会（大阪府社会福祉協議会）','子ども家庭センター','ほっぷ'])}
+};
+const PH={staff:['報告'],team:['初期対応','調査','調査後の対応','再発防止']};
+const TRI=['必要','不要','検討中'];
+
+function measure(){
+ const c3=st.v.t_c3,inap=st.v.t_inap;let r,l;
+ if(c3==='sv'||inap==='heavy'||inap==='repeat'){r='当該職員を、こどもと接する業務に従事させない';l=c3==='sv'?'性暴力があったと合理的に判断された':'重大または繰り返された不適切な行為'}
+ else if(inap==='light'){r='同じ行為を繰り返さないよう指導・研修受講命令を行い、注意深く経過観察する（繰り返した場合は業務から外す対応に準じる）';l='初回かつ比較的軽微な不適切な行為'}
+ else {r='調査中の一時的な接触回避を続けるかを判断する。懲罰的な対応はしない';l='事実と評価できない'}
+ return box('防止措置（評価：'+l+'）',[r]);
+}
+
+/* 状態 */
+let st;
+function fresh(){return{mode:null,cur:'start',hist:[],v:{},log:[],started:now()}}
+try{st=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){st=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const app=document.getElementById('app');
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2000)}
+
+function dynItems(){
+ const v=st.v.t_c1||{},o=[];
+ const m={police:'警察へ通報・相談（事前にこども・保護者へ伝える。望まない場合も必要性を丁寧に説明。こどもを守る措置は事前に警察へ相談）',gov:'八尾市障がい福祉課など行政へ通告・相談（障害者虐待防止法による通報義務に留意）',med:'適切な医療機関を受診させる（警察や支援機関から紹介を受ける）',pro:'専門家に相談した',avoid:'加害が疑われる職員をその環境から離した（こどもを移すのではない。事務作業・自宅待機など。公正・中立に）',care:'保護・支援の措置を始めた',parent:'保護者へ連絡した（その時点でわかっていることを丁寧に。こどもを守ることを最優先にする姿勢を表明）',niji:'二次被害防止（事案を知る職員に口外しないよう徹底など）'};
+ for(const k in m) if(v[k]?.s==='必要') o.push(m[k]+(v[k].who?'　担当：'+v[k].who:''));
+ return o.length?o:['会議①で「必要」とした項目はありません。前に戻って見直すこともできます。'];
+}
+
+function render(){
+ const s=S[st.cur];
+ const ph=st.mode?PH[st.mode]:[];
+ document.getElementById('ph').innerHTML=ph.map(p=>`<span class="${p===s.ph?'on':''}">${p}</span>`).join('');
+ let h=`<div class="kick">${s.ph}</div><h2>${s.t}</h2>`;
+ if(s.lead)h+=`<p>${s.lead}</p>`;
+ if(s.pre)h+=s.pre();
+ const val=st.v[st.cur];
+ if(s.type==='choice') h+='<div class="opts">'+s.opts.map((o,i)=>`<button class="opt${val===o.v?' sel':''}" data-c="${i}"><b>${o.l}</b>${o.d?`<small>${o.d}</small>`:''}</button>`).join('')+'</div>';
+ if(s.type==='check'){const items=s.dyn?dynItems():s.items,c=val||[];h+=items.map((x,i)=>`<label class="chk"><input type="checkbox" data-k="${i}"${c.includes(i)?' checked':''}><span>${x}</span></label>`).join('')}
+ if(s.type==='tri'){const c=val||{};h+=s.items.map(([k,l])=>`<div class="it"><p>${l}</p><div class="seg">${TRI.map(t=>`<button data-t="${k}" data-s="${t}" class="${c[k]?.s===t?'on':''}">${t}</button>`).join('')}</div><input type="text" data-w="${k}" placeholder="担当・メモ" value="${esc(c[k]?.who)}" style="margin-top:8px"></div>`).join('')}
+ if(s.type==='form'){const c=val||{};h+=s.fields.map(([k,l,big])=>`<label class="f" for="f_${k}">${l}</label>`+(big?`<textarea id="f_${k}" data-f="${k}">${esc(c[k])}</textarea>`:`<input type="text" id="f_${k}" data-f="${k}" value="${esc(c[k])}">`)).join('')}
+ if(s.html)h+=s.html();
+ if(s.type==='done')h+=`<pre id="rec"></pre><div class="bar"><button class="btn" id="copy">記録をコピー</button><button class="btn d" id="reset">消去して最初から</button></div><p class="note">コピーした記録は、事業所の決められた場所（紙の記録・業務用端末）に保管してください。この端末の保存も、終わったら消去してください。</p>`;
+ h+='<div class="bar">';
+ if(st.hist.length)h+='<button class="btn s" id="back">← 戻る</button>';
+ if(s.n&&s.type!=='choice')h+='<button class="btn" id="next">次へ →</button>';
+ h+='</div>';
+ if(st.cur==='start'){h+=`<p class="note" style="margin-top:28px">入力はこの端末のブラウザにだけ保存され、ほかの人やサーバーには送られません。こどもや職員の名前はイニシャルにしてください。${st.hist.length||Object.keys(st.v).length?'':''}</p>`;if(Object.keys(st.v).length)h+='<div class="bar"><button class="btn d" id="reset">前回の記録を消去</button></div>'}
+ app.innerHTML=h;
+ if(s.type==='done')document.getElementById('rec').textContent=record();
+ window.scrollTo(0,0);
+}
+
+function go(n){st.hist.push(st.cur);st.log.push([now(),S[st.cur].t]);st.cur=n;save();render()}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const s=S[st.cur];
+ if(b.dataset.c!==undefined){const o=s.opts[+b.dataset.c];st.v[st.cur]=o.v;if(st.cur==='start')st.mode=o.v;go(o.n)}
+ else if(b.dataset.t){const c=st.v[st.cur]||(st.v[st.cur]={});c[b.dataset.t]={...c[b.dataset.t],s:b.dataset.s};save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.id==='next')go(s.n);
+ else if(b.id==='back'){st.cur=st.hist.pop();save();render()}
+ else if(b.id==='copy'){navigator.clipboard.writeText(record()).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした。記録を長押しして選択してください'))}
+ else if(b.id==='reset'){if(b.dataset.ok){st=fresh();save();render();toast('消去しました')}else{b.dataset.ok=1;b.textContent='もう一度押すと消去します'}}
+});
+app.addEventListener('input',e=>{
+ const t=e.target,k=st.cur;
+ if(t.dataset.f){(st.v[k]||(st.v[k]={}))[t.dataset.f]=t.value}
+ if(t.dataset.w){const c=st.v[k]||(st.v[k]={});c[t.dataset.w]={...c[t.dataset.w],who:t.value}}
+ if(t.dataset.k!==undefined){const a=st.v[k]||(st.v[k]=[]),i=+t.dataset.k;t.checked?a.includes(i)||a.push(i):a.splice(a.indexOf(i),1)}
+ save();
+});
+
+function record(){
+ const L=[`■ ${st.mode==='staff'?'報告メモ':'対応記録'}（開始 ${st.started}／作成 ${now()}）`];
+ for(const id of [...st.hist,st.cur]){
+  const s=S[id],v=st.v[id];if(id==='start'||v===undefined&&s.type!=='info')continue;
+  L.push('','【'+s.t+'】');
+  if(s.type==='choice'){const o=s.opts.find(o=>o.v===v);L.push('・'+(o?o.l:''))}
+  if(s.type==='check'){const items=s.dyn?dynItems():s.items;(v||[]).slice().sort((a,b)=>a-b).forEach(i=>L.push('☑ '+items[i]))}
+  if(s.type==='tri')s.items.forEach(([k,l])=>{if(v[k])L.push(`・${l}：${v[k].s||'未選択'}${v[k].who?'（'+v[k].who+'）':''}`)});
+  if(s.type==='form')s.fields.forEach(([k,l])=>v[k]&&L.push(`・${l}：${v[k]}`));
+ }
+ L.push('','【経過】');st.log.forEach(([t,x])=>L.push(`${t}　${x}`));
+ return L.join('\n');
+}
+render();
+}
+</script></body></html>
